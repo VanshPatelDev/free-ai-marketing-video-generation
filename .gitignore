@@ -1,0 +1,15 @@
+node_modules/
+out/
+*.working-*/
+.env*
+*.log
+.DS_Store
+*.mp4
+*.mov
+*.webm
+private/
+playwright-report/
+test-results/
+auth/
+cookies*.json
+storageState*.json
