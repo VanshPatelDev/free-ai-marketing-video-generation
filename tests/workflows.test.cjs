@@ -405,3 +405,13 @@ test("review actual same-page fragments and small buttons inside paragraphs", as
     issues.some((f) => f.id === "target-size" && f.selector.includes("button")),
   );
 });
+
+test("example renders exactly 15 seconds and matches published caption timings", () => {
+  const plan = planFor(example);
+  const list = timeline(plan.shots, plan.fps);
+  assert.equal(list.at(-1).end, 15 * plan.fps);
+  assert.equal(
+    captions(list, plan.fps).trim(),
+    fs.readFileSync(path.join(root, "docs/split-check.vtt"), "utf8").trim(),
+  );
+});

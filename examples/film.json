@@ -29,7 +29,7 @@
       },
       "focus": [0.61, 0.72],
       "zoom": 1.12,
-      "seconds": 4.6
+      "seconds": 4.58
     },
     {
       "name": "Round up",
@@ -42,7 +42,7 @@
       "animate": true,
       "zoom": 1.11,
       "spotlight": "aside h2",
-      "seconds": 3.85
+      "seconds": 3.83
     },
     {
       "name": "Save the split",
@@ -53,7 +53,7 @@
         "expect": "#save[aria-pressed=true]"
       },
       "animate": true,
-      "seconds": 3.3,
+      "seconds": 3.29,
       "zoom": 1.12
     }
   ]
