@@ -1,5 +1,5 @@
 {
-  "name": "ai-product-demo-video-generator",
+  "name": "free-ai-video-generation",
   "version": "1.0.0",
   "private": true,
   "engines": {
@@ -22,5 +22,5 @@
     "audit": "node skills/website-ux-audit/scripts/audit.cjs",
     "demo": "node examples/run.cjs"
   },
-  "repository": "github:VanshUofR/ai-product-demo-video-generator"
+  "repository": "github:VanshPatelDev/free-ai-video-generation"
 }

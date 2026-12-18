@@ -5,6 +5,7 @@ out/
 *.log
 .DS_Store
 *.mp4
+!/docs/split-check.mp4
 *.mov
 *.webm
 private/

@@ -32,3 +32,21 @@ Shot-only gestures require expect. Drag from and to are fractions of one element
 ```
 
 Use a trusted local, correctly oriented video with finite duration. File is relative to the plan. The crop is [left,top,width,height] in source fractions. Rectangles for opaque redaction, focus and ring coordinates use the cropped frame. at is a source time in seconds. Source audio is discarded. Static masks do not track movement. Avoid insecure footage entirely if a mask cannot cover it throughout. Do not represent a highlight as proof of submission.
+
+## Lightweight recording
+
+Use this path when an uploaded recording is safe to share and the full Node renderer cannot run. It needs Python 3.9+, FFmpeg with libx264 and ffprobe. It uses no network and installs no packages. Check the source, rights, duration and cuts first. Never use this mode when redaction, cropping, or hidden account details need attention.
+
+Save a JSON file next to the recording. Use only the fields below. Times are in seconds. Each shot is 1.8 to 15 seconds long. Use short captions without line breaks, braces or backslashes. Write captions in a language supported by the available fonts. Leave out a shot if its text would repeat an existing caption.
+
+```json
+{
+  "file": "walkthrough.mp4",
+  "shots": [
+    {"at": 1, "seconds": 3, "caption": "Choose a group size."},
+    {"at": 5, "seconds": 4, "caption": "Check what each person pays."}
+  ]
+}
+```
+
+Run `python3 "$S/recording.py" plan.json new-output` where `S` is the folder holding the script. This is a silent 720p edit of the original footage. It adds a caption area below the video. If the subtitles filter is unavailable, the MP4 includes a selectable caption track. Check playback, visible text and timing. Deliver demo.mp4 and captions.vtt. Never promise generated cursor movement, music or an automatic live browser tour in this mode.
