@@ -1,0 +1,16 @@
+{
+  "url": "http://127.0.0.1:4173/",
+  "title": "Split Check",
+  "steps": [
+    {
+      "op": "click",
+      "target": "#four",
+      "expect": "#four[aria-pressed=true]"
+    },
+    {
+      "op": "click",
+      "target": "#round",
+      "expect": "#round[aria-checked=true]"
+    }
+  ]
+}

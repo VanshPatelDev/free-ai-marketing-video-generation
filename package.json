@@ -1,0 +1,26 @@
+{
+  "name": "ai-product-demo-video-generator",
+  "version": "1.0.0",
+  "private": true,
+  "engines": {
+    "node": ">=22.17"
+  },
+  "dependencies": {
+    "@fontsource/ibm-plex-mono": "5.3.2",
+    "@fontsource/space-grotesk": "5.3.1",
+    "@napi-rs/canvas": "0.1.80",
+    "@sparticuz/chromium": "143.0.4",
+    "axe-core": "4.11.1",
+    "motion": "12.38.0",
+    "playwright-core": "1.57.0",
+    "zod": "4.3.6"
+  },
+  "description": "Generate product demo videos from real browser actions and audit website UX with Playwright, FFmpeg and axe-core.",
+  "scripts": {
+    "test": "node --test --test-concurrency=1 tests/*.test.cjs",
+    "film": "node skills/product-demo-video/scripts/film.cjs",
+    "audit": "node skills/website-ux-audit/scripts/audit.cjs",
+    "demo": "node examples/run.cjs"
+  },
+  "repository": "github:VanshUofR/ai-product-demo-video-generator"
+}

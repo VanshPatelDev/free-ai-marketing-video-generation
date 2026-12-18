@@ -1,0 +1,4 @@
+interface:
+  display_name: "AI Product Demo Video Generator"
+  short_description: "Turn a website or screen recording into a captioned MP4"
+  default_prompt: "Use $product-demo-video to film and verify a user journey in my app."
