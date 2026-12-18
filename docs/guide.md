@@ -1,6 +1,6 @@
 # Run the tools on your computer
 
-[Back to the demo](../README.md)
+[Back to installation](../README.md#install)
 
 ## Run the example
 
@@ -55,20 +55,20 @@ Add `"layout": "vertical"` to the top level of the recording plan for 720 × 128
 
 ## Use with an AI agent
 
-For ChatGPT or Claude, start with the [copyable prompts](../README.md#copy-a-prompt). If your app allows file uploads for reusable skills, download and extract [the project](https://github.com/VanshPatelDev/free-ai-marketing-video-generation/archive/refs/heads/main.zip). Review the code, then compress just one folder from `skills/` so the ZIP contains that folder and its `SKILL.md`, scripts and references. Repeat for the second skill.
+For ChatGPT or Claude, start with the [install prompt](../README.md#install). If your app allows file uploads for reusable skills, download and extract [the project](https://github.com/VanshPatelDev/free-ai-marketing-video-generation/archive/refs/heads/main.zip). Review the code, then compress just one folder from `skills/` so the ZIP contains that folder and its `SKILL.md`, scripts and references. Repeat for the second skill.
 
 - In [ChatGPT](https://help.openai.com/en/articles/20001066-skills-in-chatgpt), look for **Plugins → Skills → Add → Upload from your computer**. Use the file format your workspace accepts.
 - In [Claude](https://support.claude.com/en/articles/12512180-use-skills-in-claude), enable code execution and file creation for scripts, then choose **Plugins → Add → Upload plugin**. Older layouts may show **Customize → Skills**.
 
 For a client supporting [Agent Skills](https://agentskills.io/specification), add either complete folder under `skills/` to the client's skill directory. Each has its own instructions, reference, scripts and locked dependencies. The root npm installation covers both for CLI use.
 
-> Use $product-demo-video to film the bill calculator. Show a group of four, change the tip, round the total and verify the exact split.
+> Use $product-demo-video to turn my screen recording into a captioned marketing video.
 
 > Use $website-ux-audit on my staging site at desktop and phone widths. Give me evidence, fixes and retest steps for the most important findings.
 
 The agent chooses the story or reviews the results. The tools capture the real interface and produce the artifacts.
 
-In [Claude Code](https://code.claude.com/docs/en/skills), copy a skill folder into `.claude/skills/` in your project and invoke it with `/product-demo-video` or `/website-ux-audit`. Codex accepts the same folders under `.agents/skills/` and the prompts above. In a chat app, follow the [upload steps](../README.md#copy-a-prompt).
+In [Claude Code](https://code.claude.com/docs/en/skills), copy a skill folder into `.claude/skills/` in your project and invoke it with `/product-demo-video` or `/website-ux-audit`. Codex accepts the same folders under `.agents/skills/` and the prompts above.
 
 ## Capture and audit limits
 
@@ -87,3 +87,15 @@ A missing required mask stops export. Automated masks cannot identify all privat
 Films are limited to 18 scenes and 90 seconds. Leave disk space for temporary frames. The [integration tests](../tests/workflows.test.cjs) run Chromium and FFmpeg against local fixtures, including failed requests, redaction and incomplete footage.
 
 The calculator, preview and generated soundtrack come from this project.
+
+## Sample output
+
+[![Split Check demo. The tip moves to 20% and rounding the bill makes each share exactly $26.](split-check.webp)](https://github.com/VanshPatelDev/free-ai-marketing-video-generation/raw/refs/heads/main/docs/split-check.mp4)
+
+Four friends split dinner. A 20% tip brings the total to **$103.70**. Tap **Round up** to add 30 cents and everyone pays **$26**.
+
+| Try the real output | What you'll see |
+| --- | --- |
+| [🖥️ Desktop video · 15s](https://github.com/VanshPatelDev/free-ai-marketing-video-generation/raw/refs/heads/main/docs/split-check.mp4) · [Captions](split-check.vtt) | Cursor, drag, zoom, music and the saved split |
+| [📱 Vertical video · 10s](https://github.com/VanshPatelDev/free-ai-marketing-video-generation/raw/refs/heads/main/docs/phone-demo.mp4) · [Captions](phone-demo.vtt) | The same calculator on a narrow screen, with silent captions |
+| [🔍 Website report](website-audit.png) | A real check at phone and desktop sizes, including what still needs a human review |
