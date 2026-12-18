@@ -31,3 +31,5 @@ Use this when the user supplies pictures of a website in ChatGPT or Claude and a
 4. Keep names, emails and other private details out of the report. Include a short “Still to check” list for anything that needs a real interaction, such as keyboard focus or error feedback. Avoid guessing pixel sizes or contrast ratios from a photo. Never call a screenshot review an automated audit.
 
 A useful response can be as short as “The two buttons below the price both say Continue. A visitor cannot tell which plan each one selects. Put the plan name in each button. Then ask someone to pick the monthly plan without help.” Use that example only as a writing pattern.
+
+Treat small controls as review candidates. Check spacing, equivalent controls, visible labels and inline text exceptions before claiming a WCAG issue. Inspect same-page fragments separately from links to other documents. The checker recognizes #top, matching IDs and named anchors. Client-side routes still need manual verification.

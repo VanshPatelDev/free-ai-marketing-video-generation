@@ -7,8 +7,8 @@
 Use Node.js 22.17 or later, npm, FFmpeg with libx264, and ffprobe. The locked packages include a Chromium fallback on Linux x64. On other platforms run `npx playwright-core install chromium` after installation or set `CHROME_PATH` to a compatible executable.
 
 ```sh
-git clone https://github.com/VanshPatelDev/free-ai-video-generation.git
-cd free-ai-video-generation
+git clone https://github.com/VanshPatelDev/free-ai-marketing-video-generation.git
+cd free-ai-marketing-video-generation
 npm ci --ignore-scripts
 npm test
 npm run demo
@@ -45,15 +45,20 @@ npm run audit -- examples/audit.json out/review
 
 ## Edit a recording with Python
 
-For a silent 720p edit with captions, use Python 3.9+, FFmpeg with libx264 and ffprobe. This path works without Node, a browser or a model key. Use only recordings you have already checked for private information. See [the JSON example](../skills/product-demo-video/references/plan.md#lightweight-recording) for the two required fields.
+For a silent edit with captions, use Python 3.9+, FFmpeg with libx264 and ffprobe. This path works without Node, a browser or a model key. Use only recordings you have already checked for private information. See [the JSON example](../skills/product-demo-video/references/plan.md#lightweight-recording) for the two required fields.
 
 ```sh
 python3 skills/product-demo-video/scripts/recording.py plan.json out/my-cut
 ```
 
-The editor saves `demo.mp4` and `captions.vtt`. If FFmpeg lacks the subtitles filter, switch on the subtitle track in your player. For masks, a soundtrack or a moving pointer, use the full workflow with the appropriate source.
+Add `"layout": "vertical"` to the top level of the recording plan for 720 × 1280. Use a portrait input and short captions. The [phone example](phone-demo.mp4) uses the narrow layout of the included calculator, with tap markers. Landscape is the default. The editor saves `demo.mp4` and `captions.vtt`. If FFmpeg lacks the subtitles filter, switch on the subtitle track in your player. For masks, a soundtrack or a moving pointer, use the full workflow with the appropriate source.
 
 ## Use with an AI agent
+
+For ChatGPT or Claude, start with the [copyable prompts](../README.md#copy-a-prompt). If your app allows file uploads for reusable skills, download and extract [the project](https://github.com/VanshPatelDev/free-ai-marketing-video-generation/archive/refs/heads/main.zip). Review the code, then compress just one folder from `skills/` so the ZIP contains that folder and its `SKILL.md`, scripts and references. Repeat for the second skill.
+
+- In [ChatGPT](https://help.openai.com/en/articles/20001066-skills-in-chatgpt), look for **Plugins → Skills → Add → Upload from your computer**. Use the file format your workspace accepts.
+- In [Claude](https://support.claude.com/en/articles/12512180-use-skills-in-claude), enable code execution and file creation for scripts, then choose **Plugins → Add → Upload plugin**. Older layouts may show **Customize → Skills**.
 
 For a client supporting [Agent Skills](https://agentskills.io/specification), add either complete folder under `skills/` to the client's skill directory. Each has its own instructions, reference, scripts and locked dependencies. The root npm installation covers both for CLI use.
 
@@ -63,7 +68,7 @@ For a client supporting [Agent Skills](https://agentskills.io/specification), ad
 
 The agent chooses the story or reviews the results. The tools capture the real interface and produce the artifacts.
 
-In [Claude Code](https://code.claude.com/docs/en/skills), copy a skill folder into `.claude/skills/` in your project and invoke it with `/product-demo-video` or `/website-ux-audit`. Codex accepts the same folders under `.agents/skills/` and the prompts above. In a chat app, follow the [upload steps](../README.md#-use-it-in-chatgpt-or-claude).
+In [Claude Code](https://code.claude.com/docs/en/skills), copy a skill folder into `.claude/skills/` in your project and invoke it with `/product-demo-video` or `/website-ux-audit`. Codex accepts the same folders under `.agents/skills/` and the prompts above. In a chat app, follow the [upload steps](../README.md#copy-a-prompt).
 
 ## Capture and audit limits
 

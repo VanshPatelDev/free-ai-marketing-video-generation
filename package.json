@@ -1,5 +1,5 @@
 {
-  "name": "free-ai-video-generation",
+  "name": "free-ai-marketing-video-generation",
   "version": "1.0.0",
   "private": true,
   "engines": {
@@ -15,12 +15,12 @@
     "playwright-core": "1.57.0",
     "zod": "4.3.6"
   },
-  "description": "Generate product demo videos from real browser actions and audit website UX with Playwright, FFmpeg and axe-core.",
+  "description": "Generate marketing and product demo videos from real browser actions and audit website UX with Playwright, FFmpeg and axe-core.",
   "scripts": {
     "test": "node --test --test-concurrency=1 tests/*.test.cjs",
     "film": "node skills/product-demo-video/scripts/film.cjs",
     "audit": "node skills/website-ux-audit/scripts/audit.cjs",
     "demo": "node examples/run.cjs"
   },
-  "repository": "github:VanshPatelDev/free-ai-video-generation"
+  "repository": "github:VanshPatelDev/free-ai-marketing-video-generation"
 }

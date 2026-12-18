@@ -30,6 +30,14 @@ const broken =
 const server = http.createServer((req, res) => {
   requestLog.push(req.method);
   res.setHeader("content-type", "text/html; charset=utf-8");
+  if (req.url === "/fragments") {
+    res.end(`<!doctype html><html lang="en"><title>Links</title><main>
+      <a href="#top">Top</a><a href="#ok%20link">OK</a><a name="ok link"></a>
+      <a href="/fragments#gone">Missing</a><a href="/other#gone">External page</a>
+      <input name="control" aria-label="Test"><a href="#control">Missing anchor</a>
+      <p><button style="height:14px;width:14px;padding:0">x</button></p></main></html>`);
+    return;
+  }
   if (req.url === "/error") res.statusCode = 503;
   res.end(req.url === "/" ? sample : broken);
 });
@@ -315,4 +323,85 @@ test("complete export validates H.264 frames, optional silent mode, sidecars and
     "manifest.json",
     "poster.jpg",
   ]);
+});
+
+test("fractional scenes cannot accumulate timing error", () => {
+  for (const fps of [24, 30]) {
+    const list = timeline(Array(10).fill({ ...shot, seconds: 1.82 }), fps);
+    assert.equal(list.at(-1).end, Math.round(18.2 * fps));
+    list.forEach((s, i) => assert.equal(s.start, Math.round(1.82 * i * fps)));
+  }
+});
+
+test("portrait video uses upright dimensions and masks after rotation", async () => {
+  const dir = fs.mkdtempSync(path.join(tmp, "phone-"));
+  const clip = path.join(dir, "phone.mp4");
+  const input = path.join(root, "docs/split-check.mp4");
+  const recent =
+    Number(bin("ffmpeg", ["-version"]).match(/version (?:n)?(\d+)/)?.[1]) >= 6;
+  bin("ffmpeg", [
+    "-loglevel",
+    "error",
+    ...(recent ? ["-display_rotation:v:0", "90"] : []),
+    "-i",
+    input,
+    "-c",
+    "copy",
+    ...(recent ? [] : ["-metadata:s:v:0", "rotate=90"]),
+    clip,
+  ]);
+  const { scenes, meta } = fromMovie(
+    planFor({
+      file: clip,
+      title: "Phone",
+      shots: [{ ...shot, at: 0 }],
+      redact: [[0, 0, 0.5, 1]],
+    }),
+    dir,
+    dir,
+  );
+  assert.equal(Math.abs(meta.sourceRotation), 90);
+  const image = await loadImage(scenes[0].frames[0]);
+  assert.deepEqual([image.width, image.height], [450, 800]);
+  assert.ok((await pixel(scenes[0].frames[0], 50, 400))[0] < 40);
+  assert.ok((await pixel(scenes[0].frames[0], 400, 400))[0] > 140);
+});
+
+test("a shot check cannot hide a failed show action expectation", async () => {
+  await assert.rejects(
+    fromWeb(
+      planFor({
+        url,
+        settle: 0,
+        shots: [
+          {
+            ...shot,
+            action: { op: "show", target: "#amount", expect: "#absent" },
+            expect: "#total",
+          },
+        ],
+      }),
+    ),
+    /Shot 1 could not be captured/,
+  );
+});
+
+test("review actual same-page fragments and small buttons inside paragraphs", async () => {
+  const dir = path.join(tmp, "fragments");
+  await audit(
+    {
+      url: url + "fragments",
+      views: [[390, 844]],
+      evidenceLimit: 0,
+      settle: 0,
+    },
+    dir,
+  );
+  const { issues } = JSON.parse(fs.readFileSync(path.join(dir, "audit.json")))
+    .states[0];
+  const anchors = issues.filter((f) => f.id === "missing-anchor");
+  assert.equal(anchors.length, 2);
+  assert.ok(
+    issues.some((f) => f.id === "target-size" && f.selector.includes("button")),
+  );
 });

@@ -2,16 +2,15 @@
 const { spawn } = require("node:child_process");
 const { pipeline } = require("node:stream/promises");
 const { fs, path, load, produce, stop } = require("./browser.cjs");
-const { planFor, fromWeb, fromMovie, probe, bin } = require("./capture.cjs");
+const {
+  timeline,
+  planFor,
+  fromWeb,
+  fromMovie,
+  probe,
+  bin,
+} = require("./capture.cjs");
 const { composer } = require("./compose.cjs");
-function timeline(scenes, fps) {
-  let total = 0;
-  return scenes.map((shot) => {
-    const start = total;
-    total += Math.round(shot.seconds * fps);
-    return { ...shot, start, end: total };
-  });
-}
 function stamp(frame, fps) {
   return new Date(Math.round((frame / fps) * 1000)).toISOString().slice(11, 23);
 }

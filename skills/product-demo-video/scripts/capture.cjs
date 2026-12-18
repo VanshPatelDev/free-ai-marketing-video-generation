@@ -99,9 +99,20 @@ function planFor(input) {
     input && Object.hasOwn(input, "file") ? movie : web,
     input,
   );
-  if (plan.shots?.reduce((n, x) => n + x.seconds, 0) > 90)
+  if (plan.shots?.reduce((n, x) => n + x.seconds, 0) > 90 + 1e-9)
     stop("Use 90 seconds of footage or less.");
   return plan;
+}
+// Quantize boundaries once. Rounding individual durations accumulates drift.
+function timeline(scenes, fps) {
+  let elapsed = 0,
+    end = 0;
+  return scenes.map((shot) => {
+    const start = end;
+    elapsed += shot.seconds;
+    end = Math.round(elapsed * fps);
+    return { ...shot, start, end };
+  });
 }
 function bin(command, args) {
   const r = spawnSync(command, args, { encoding: "utf8", timeout: 120000 });
@@ -118,7 +129,7 @@ function probe(file) {
       "-protocol_whitelist",
       "file,pipe",
       "-show_entries",
-      "stream=codec_name,codec_type,width,height,nb_frames,duration:format=duration",
+      "stream=codec_name,codec_type,width,height,nb_frames,duration:stream_side_data=rotation:format=duration",
       "-of",
       "json",
       file,
@@ -132,8 +143,15 @@ function fromMovie(plan, folder, tmp) {
     src = info.streams.find((x) => x.codec_type === "video");
   if (!src || !Number.isFinite(Number(info.format.duration)))
     stop("Input needs a finite video stream.");
-  const W = src.width,
-    H = src.height,
+  // FFmpeg autorotates before filtering. Use the same axes for crop and
+  // privacy masks that the viewer sees on a phone.
+  const rotation =
+    src.side_data_list?.find((s) => s.rotation != null)?.rotation ?? 0;
+  if (!Number.isFinite(rotation) || rotation % 90 !== 0)
+    stop("Normalize the recording to an upright orientation before masking.");
+  const quarterTurn = Math.abs(rotation) % 180 === 90;
+  const W = quarterTurn ? src.height : src.width,
+    H = quarterTurn ? src.width : src.height,
     even = (x) => Math.floor(x / 2) * 2;
   const [left, top, width, height] = plan.crop.map((v, i) =>
     even(v * (i % 2 ? H : W)),
@@ -157,10 +175,10 @@ function fromMovie(plan, folder, tmp) {
     "scale=1280:800:force_original_aspect_ratio=decrease:force_divisible_by=2",
     "setsar=1",
   );
-  const scenes = plan.shots.map((shot, i) => {
+  const scenes = timeline(plan.shots, plan.fps).map((shot, i) => {
     if (shot.at + shot.seconds > Number(info.format.duration) + 0.001)
       stop("Shot " + (i + 1) + " extends past the recording.");
-    const count = Math.round(shot.seconds * plan.fps);
+    const count = shot.end - shot.start;
     const dir = path.join(tmp, "cut-" + i);
     fs.mkdirSync(dir);
     bin("ffmpeg", [
@@ -171,7 +189,8 @@ function fromMovie(plan, folder, tmp) {
       "file,pipe",
       "-ss",
       String(shot.at),
-      "-noautorotate",
+      "-t",
+      String(shot.seconds),
       "-i",
       file,
       "-map",
@@ -198,6 +217,7 @@ function fromMovie(plan, folder, tmp) {
     meta: {
       mode: "recording",
       sourceAudio: "removed",
+      sourceRotation: rotation,
       maskCount: plan.redact.length,
     },
   };
@@ -334,9 +354,9 @@ async function fromWeb(plan, onlyInspect = false) {
             ));
           }
         }
-        const expected = shot.expect || a?.expect;
-        if (expected)
-          await page.locator("css=" + expected).waitFor({ state: "visible" });
+        const expectations = new Set([a?.expect, shot.expect].filter(Boolean));
+        for (const selector of expectations)
+          await page.locator("css=" + selector).waitFor({ state: "visible" });
         if (shot.spotlight) {
           const result = page.locator("css=" + shot.spotlight);
           await result.waitFor({ state: "visible" });
@@ -366,7 +386,7 @@ async function fromWeb(plan, onlyInspect = false) {
           pointer,
           box,
           kind: a?.op || "hold",
-          verified: Boolean(expected),
+          verified: expectations.size > 0,
         });
       } catch (e) {
         stop(
@@ -391,4 +411,12 @@ async function fromWeb(plan, onlyInspect = false) {
     await browser.close();
   }
 }
-module.exports = { planFor, probe, bin, fromMovie, fromWeb, overview };
+module.exports = {
+  timeline,
+  planFor,
+  probe,
+  bin,
+  fromMovie,
+  fromWeb,
+  overview,
+};

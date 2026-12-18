@@ -20,7 +20,7 @@ A viewer should be able to identify both the control that changed and the result
 1. Validate the input and reject existing output directories. A film uses a single browser context. Each audit viewport uses a fresh one.
 2. Sample drag positions and masked browser images together. Native animation capture pauses and samples finite Web Animations. This can affect timing-dependent logic. Prefer a recording for continuous or complex motion.
 3. Keep a selected point fixed during zoom. A result spotlight uses the measured bounds of the element. Reduced motion keeps the camera still but cannot remove movement in a source recording.
-4. Round each duration to a frame count. The pointer, captions and audio cues share the same clock. FFmpeg encodes raw frames. Inspect the output codec, frame count and dimensions before returning the files.
+4. Round each cumulative scene boundary to the nearest frame. The pointer, captions and audio cues share the same clock. FFmpeg encodes raw frames. Inspect the output codec, frame count and dimensions before returning the files.
 5. Report available evidence, incomplete rules and small-control warnings separately. Spacing, inline targets and equivalent alternatives all matter.
 
 ## Design and technical references

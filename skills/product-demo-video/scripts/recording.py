@@ -27,12 +27,15 @@ def number(value):
 
 def plan_cuts(data, duration):
     """Reject unsupported settings. Never silently ignore an input crop or redaction."""
-    if not isinstance(data, dict) or set(data) != {"file", "shots"}:
-        raise ValueError("Use only file and shots. Pre-redact the source before using this mode.")
+    if not isinstance(data, dict) or set(data) - {"layout"} != {"file", "shots"}:
+        raise ValueError("Use file, shots and optional layout. Pre-redact the source before using this mode.")
+    if data.get("layout", "landscape") not in ("landscape", "vertical"):
+        raise ValueError("Choose landscape or vertical layout.")
     shots = data["shots"]
     if not isinstance(shots, list) or not 1 <= len(shots) <= 18:
         raise ValueError("Choose 1 to 18 shots.")
-    time = 0
+    elapsed, frames = 0.0, 0
+    counts = []
     cues = ["WEBVTT", ""]
     for shot in shots:
         if not isinstance(shot, dict) or set(shot) != {"at", "seconds", "caption"}:
@@ -44,18 +47,21 @@ def plan_cuts(data, duration):
         if (not isinstance(caption, str) or not 1 <= len(caption.strip()) <= 100
                 or not caption.isprintable() or any(x in caption for x in "{}\\")):
             raise ValueError("Use a short, plain, single-line caption.")
-        end = time + round(length * 1000)
-        if end > 90000:
+        elapsed += length
+        if elapsed > 90 + 1e-9:
             raise ValueError("The film must fit in 90 seconds.")
-        cues.extend([f"{stamp(time)} --> {stamp(end)}", html.escape(caption.strip(), quote=False), ""])
-        time = end
-    return "\n".join(cues) + "\n", time
+        end = math.floor(elapsed * 24 + 0.5)
+        counts.append(end - frames)
+        cues.extend([f"{stamp(round(frames * 1000 / 24))} --> {stamp(round(end * 1000 / 24))}",
+                     html.escape(caption.strip(), quote=False), ""])
+        frames = end
+    return "\n".join(cues) + "\n", counts
 
 
 def probe(source):
     info = json.loads(run([
         "ffprobe", "-v", "error", "-protocol_whitelist", "file,pipe",
-        "-show_entries", "stream=codec_type,codec_name:format=duration", "-of", "json", str(source)
+        "-show_entries", "stream=codec_type,codec_name,width,height,nb_frames:format=duration", "-of", "json", str(source)
     ]))
     duration = float(info.get("format", {}).get("duration", "nan"))
     streams = info.get("streams", [])
@@ -74,7 +80,11 @@ def export(plan, dest):
     if not source.is_file() or source.suffix.lower() not in {".mp4", ".mov", ".webm", ".mkv"}:
         raise ValueError("Use a local MP4, MOV, WebM or MKV recording.")
     duration, _ = probe(source)
-    vtt, length = plan_cuts(data, duration)
+    vtt, counts = plan_cuts(data, duration)
+    vertical = data.get("layout") == "vertical"
+    w, h, band = (720, 1280, 250) if vertical else (1280, 720, 110)
+    if vertical and any(len(shot["caption"]) > 52 for shot in data["shots"]):
+        raise ValueError("Keep vertical captions to 52 characters or fewer.")
     dest.parent.mkdir(parents=True, exist_ok=True)
     with tempfile.TemporaryDirectory(dir=dest.parent) as temp:
         work = Path(temp)
@@ -87,15 +97,17 @@ def export(plan, dest):
         for i, shot in enumerate(data["shots"]):
             cmd.extend(["-protocol_whitelist", "file,pipe", "-ss", str(shot["at"]),
                         "-t", str(shot["seconds"]), "-threads", "1", "-i", str(source)])
-            filters.append(f"[{i}:v:0]setpts=PTS-STARTPTS,fps=24,"
-                           "scale=1280:610:force_original_aspect_ratio=decrease:force_divisible_by=2,"
-                           f"pad=1280:720:(ow-iw)/2:(610-ih)/2:color=0x151F31,setsar=1[v{i}]")
+            filters.append(f"[{i}:v:0]setpts=PTS-STARTPTS,fps=24:round=up,"
+                           f"tpad=stop=1:stop_mode=clone,trim=end_frame={counts[i]},"
+                           f"scale={w}:{h-band}:force_original_aspect_ratio=decrease:force_divisible_by=2,"
+                           f"pad={w}:{h}:(ow-iw)/2:({h-band}-ih)/2:color=0x151F31,setsar=1[v{i}]")
         inputs = "".join(f"[v{i}]" for i in range(len(filters)))
         merge = inputs + f"concat=n={len(filters)}:v=1:a=0"
         # Fall back to a selectable subtitle track on builds without libass.
         burn = " subtitles " in run(["ffmpeg", "-hide_banner", "-filters"])
         if burn:
-            merge += ",subtitles=filename=captions.vtt:force_style='FontSize=14,Bold=1,Outline=0,Shadow=0,MarginV=10'"
+            size = 9 if vertical else 14
+            merge += f",subtitles=filename=captions.vtt:force_style='FontSize={size},Bold=1,Outline=0,Shadow=0,MarginV={22 if vertical else 10}'"
         else:
             cmd.extend(["-protocol_whitelist", "file,pipe", "-i", "captions.vtt"])
         filters.append(merge + "[movie]")
@@ -108,14 +120,17 @@ def export(plan, dest):
         run(cmd, ready)
         actual, streams = probe(ready / "demo.mp4")
         codecs = {s.get("codec_name") for s in streams}
-        if (abs(actual - length / 1000) > 0.07 + len(data["shots"]) / 24
+        video = next(s for s in streams if s["codec_type"] == "video")
+        if (abs(actual - sum(counts) / 24) > 0.045
+                or (video["width"], video["height"]) != (w, h)
+                or int(video.get("nb_frames", 0)) != sum(counts)
                 or "h264" not in codecs or (not burn and "mov_text" not in codecs)
                 or any(s["codec_type"] == "audio" for s in streams)):
             raise ValueError("Output failed verification.")
         if os.path.lexists(dest):
             raise ValueError("Output appeared during rendering. Choose a new folder.")
         ready.rename(dest)
-        print("720p H.264, no audio, captions " + ("burned in" if burn else "in a subtitle track"))
+        print(("720x1280" if vertical else "720p") + " H.264, no audio, captions " + ("burned in" if burn else "in a subtitle track"))
 
 
 if __name__ == "__main__":

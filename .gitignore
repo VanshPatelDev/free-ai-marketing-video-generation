@@ -6,6 +6,7 @@ out/
 .DS_Store
 *.mp4
 !/docs/split-check.mp4
+!/docs/phone-demo.mp4
 *.mov
 *.webm
 private/

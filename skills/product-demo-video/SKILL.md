@@ -1,6 +1,6 @@
 ---
 name: product-demo-video
-description: Make captioned MP4 product demos, walkthroughs and feature tours from an authorized website, local app or screen recording. Use when someone wants to film real browser interactions, highlight clicks or drags, edit footage, or produce a narrated-by-text product demo for a portfolio or release.
+description: Make captioned MP4 product demos, marketing videos, vertical social clips, walkthroughs and feature tours from an authorized website, local app or screen recording. Use when someone wants to film real browser interactions, highlight clicks or drags, edit footage, or produce a narrated-by-text product demo for a portfolio or release.
 ---
 
 # AI Product Demo Video Generator
@@ -14,6 +14,13 @@ Use plain language. Ask for the smallest missing input. In ChatGPT or Claude, ch
 - **Website or recording, full tools available.** Use the Node workflow below. Web actions also require Chromium. A recording does not need a browser.
 - **Recording, no npm or Chromium.** If Python 3.9+, FFmpeg with libx264 and ffprobe are available, use the [lightweight recording steps](references/plan.md#lightweight-recording). Export only from a recording that is already safe to share. Use the full workflow if masking is needed.
 - **No renderer.** If you can view the source, provide a shot list and captions based only on what you saw. Include timestamps only when you can verify them. Label it a plan. Never claim to have rendered an MP4. If the user needs the actual export, give the relevant local command from the guide and name the missing tool.
+
+## Marketing and social clips
+
+- Start with one viewer and one problem. Show the result early, demonstrate how to repeat it, then end with a specific next step the viewer can actually take. Use verified actions and figures only. Avoid fabricated testimonials, pricing, time savings or conversions.
+- For a vertical export from a recording, use the lightweight editor with layout set to vertical. Prefer portrait footage. Keep the whole interface visible and check legibility on a small screen. Never crop out a required control. If the input is a landscape website and needs a phone recording, explain the tradeoff first.
+- Preview with sound off. Keep cues short, synchronized to frame boundaries and clear of the interface. These captions describe actions. Do not present them as a transcript of speech or as complete accessibility captions.
+- With a missing renderer, return the timing plan and the copy for each shot. With a rendered file, verify it before giving a link.
 
 ## Local setup
 

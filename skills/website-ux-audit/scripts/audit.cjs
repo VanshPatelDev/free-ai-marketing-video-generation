@@ -89,7 +89,7 @@ function layoutChecks() {
   }
   const items = [
     ...document.querySelectorAll(
-      "a[href],button,input,select,textarea,summary,[role=button],[tabindex]",
+      "a[href],button,input,select,textarea,summary,[role=button],[role=link],[role=switch],[tabindex]",
     ),
   ].filter((el) => {
     const r = el.getBoundingClientRect();
@@ -104,16 +104,32 @@ function layoutChecks() {
   for (const el of items) {
     const r = el.getBoundingClientRect();
     const href = el.getAttribute("href");
-    if (href?.startsWith("#") && href.length > 1 && !href.includes(":~:")) {
+    // Compare the actual destination, including relative paths and <base>.
+    let fragment = "";
+    if (el.matches("a[href]") && href) {
+      try {
+        const target = new URL(href, document.baseURI);
+        const here = new URL(document.URL);
+        const hash = target.hash.slice(1).split(":~:")[0];
+        target.hash = here.hash = "";
+        if (here.href === target.href) fragment = hash;
+      } catch {
+        // Invalid URLs are outside this check.
+      }
+    }
+    if (fragment) {
       let id;
       try {
-        id = decodeURIComponent(href.slice(1));
+        id = decodeURIComponent(fragment);
       } catch {
-        id = href.slice(1);
+        id = fragment;
       }
       if (
+        id.toLowerCase() !== "top" &&
         !document.getElementById(id) &&
-        !document.getElementsByName(id).length
+        !Array.from(document.getElementsByName(id)).some((n) =>
+          n.matches("a[name]"),
+        )
       )
         add(
           el,
@@ -133,8 +149,22 @@ function layoutChecks() {
       );
     if (
       (r.width < 24 || r.height < 24) &&
-      !el.closest("p,li p") &&
-      !el.labels?.length
+      el.matches(
+        "a[href],button,input,select,textarea,summary,[role=button],[role=link],[role=switch]",
+      ) &&
+      !(
+        el.matches("a") &&
+        el.closest("p") &&
+        getComputedStyle(el).display === "inline"
+      ) &&
+      !Array.from(el.labels || []).some((label) => {
+        const box = label.getBoundingClientRect();
+        return (
+          box.width >= 24 &&
+          box.height >= 24 &&
+          getComputedStyle(label).visibility === "visible"
+        );
+      })
     )
       add(
         el,

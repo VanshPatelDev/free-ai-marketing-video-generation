@@ -1,79 +1,90 @@
-# 🎬 Free AI Video Generation
+# 🎬 Free AI Marketing Video Generation
 
-**Turn a website or screen recording into a short video that shows people what to do.** A second tool checks where people might get stuck.
+Turn a website or screen recording into a short product demo. Show the clicks, explain the result with captions and check what might confuse a first-time visitor.
 
-Free to run on your computer. No paid API key needed. ChatGPT and Claude have their own plans and limits.
+**[Copy a prompt](#copy-a-prompt)** · [Watch the demo](#-see-it-in-action) · [Run it locally](docs/guide.md) · [Test results](https://github.com/VanshPatelDev/free-ai-marketing-video-generation/actions/workflows/verify.yml)
 
 ## 🍿 See it in action
 
-Four friends split a dinner bill. Watch the tip slider move to **20%**. The total comes to **$103.70**. One tap adds 30 cents so everyone pays **$26**.
+[![Split Check demo. The tip moves to 20% and rounding the bill makes each share exactly $26.](docs/split-check.webp)](https://github.com/VanshPatelDev/free-ai-marketing-video-generation/raw/refs/heads/main/docs/split-check.mp4)
 
-[![A pointer drags the tip slider to 20% and turns on rounding in Split Check.](docs/split-check.webp)](docs/split-check.mp4)
+Four friends split dinner. A 20% tip brings the total to **$103.70**. Tap **Round up** to add 30 cents and everyone pays **$26**.
 
-**[▶ Download the full 15-second video with sound](https://github.com/VanshPatelDev/free-ai-video-generation/raw/refs/heads/main/docs/split-check.mp4)** · [Read the captions](docs/split-check.vtt) · [See the calculator code](examples/split.html)
-
-The video tool used the real calculator, followed the clicks and drags, zoomed in on the result and added captions. You can give it your own app or recording.
-
-<details>
-<summary>🔍 See what the website checker found on the same calculator</summary>
-
-We checked the page at phone and desktop sizes. The desktop report shows 23 rules passed. One check still needs a person to look at it. A report can help you spot problems, but people should try the page too.
-
-![Split Check report with desktop and phone tabs, 23 rules passed and one inconclusive check on desktop.](docs/website-audit.png)
-
-</details>
-
-## 💬 What can I ask it to do?
-
-A skill is a set of instructions and tools you can give an AI assistant. Pick one and try the matching message.
-
-**🎥 Make a video** · Attach a screen recording with private details removed.
-
-> Turn this recording into a 15-second demo. Keep the important steps, add short captions and show the final result.
-
-**🔍 Check a website** · Attach a phone screenshot or share a test page you own.
-
-> I want someone to use this page with one hand. What looks hard to tap? Show me the first three things you’d fix and why.
-
-## 🧩 Use it in ChatGPT or Claude
-
-1. [Download this project](https://github.com/VanshPatelDev/free-ai-video-generation/archive/refs/heads/main.zip), unzip it and open the **skills** folder.
-2. Choose [product-demo-video](skills/product-demo-video/) or [website-ux-audit](skills/website-ux-audit/). Review the files before you install them.
-3. Right-click **just that folder** and choose **Compress** or **Send to → Compressed (zipped) folder**. Keep `SKILL.md` and the other files together. Make a separate ZIP for each skill.
-4. Follow the steps for your app below. Start a new chat, attach your example and try a message above.
-
-| App | Where to add a skill |
+| Try the real output | What you'll see |
 | --- | --- |
-| [ChatGPT](https://help.openai.com/en/articles/20001066-skills-in-chatgpt) | If your workspace allows uploads, open **Plugins → Skills → Add → Upload from your computer**. Select the skill in the format the uploader accepts. |
-| [Claude](https://support.claude.com/en/articles/12512180-use-skills-in-claude) | Enable code execution and file creation for running scripts. Open **Plugins → Add → Upload plugin** and select your skill ZIP. If you see **Customize**, use **Skills → + → Create skill → Upload a skill**. |
+| [🖥️ Desktop video · 15s](https://github.com/VanshPatelDev/free-ai-marketing-video-generation/raw/refs/heads/main/docs/split-check.mp4) · [Captions](docs/split-check.vtt) | Cursor, drag, zoom, music and the saved split |
+| [📱 Vertical video · 10s](https://github.com/VanshPatelDev/free-ai-marketing-video-generation/raw/refs/heads/main/docs/phone-demo.mp4) · [Captions](docs/phone-demo.vtt) | The same calculator on a narrow screen, with silent captions |
+| [🔍 Website report](docs/website-audit.png) | A real check at phone and desktop sizes, including what still needs a human review |
 
-**Missing a menu or a tool?** Access depends on your account. A chat that can see the recording but can’t make a video can still give you a scene plan and captions. A screenshot lets the assistant review what’s visible. A full website check needs a browser.
+## Copy a prompt
 
-## 💻 Try it for free on your computer
+Open [ChatGPT](https://chatgpt.com/) or [Claude](https://claude.ai/new). Attach a recording or screenshot with private details removed. Use the copy button on any box below, paste it into your chat and send.
+
+These prompts work as instructions on their own. Pasting one **doesn't install software**. If your chat can't view a recording, share a few screenshots instead. Exporting an MP4 needs video tools. The [local version](docs/guide.md) runs for free without an AI account or API key. Chat services have their own limits.
+
+### 🎥 Make a product demo
+
+```text
+Use my attached screen recording to make a 15-second marketing demo.
+If product-demo-video is available, use it. Show one problem, the
+click or drag that solves it, and the visible result. Add short
+captions and end with one useful next step. Use only real footage.
+Do not invent clicks, testimonials or numbers. Remove the audio.
+If you can render and verify it, give me the MP4 and captions.
+Otherwise give me a shot list and captions based on what you can see.
+If you cannot see the recording, ask me for screenshots first.
+```
+
+### 📱 Cut a vertical clip
+
+```text
+Make a silent 9:16 video from my phone recording, up to 12 seconds.
+Use the vertical recording editor in product-demo-video if available.
+Start with the outcome. Show how to repeat it in two or three steps.
+Keep the controls visible and captions below the picture, under 52
+characters each. Check the last frame and the caption timing.
+Return a 720 × 1280 MP4 and a VTT caption file if you can export.
+Otherwise give me the edit plan. Ask for images if you cannot see it.
+```
+
+### 🔍 Find the hard part of my website
+
+```text
+Use website-ux-audit if available. Look at my attached screenshot
+or test page as a first-time visitor. What could stop someone from
+finishing the main task? Give me up to three issues, where each one
+appears, a specific fix and a way to test it. Check small buttons,
+unclear labels and mobile layout. Only report what you can verify.
+If you only saw a screenshot, label it a visual review.
+```
 
 <details>
-<summary>Run the example and get both files</summary>
+<summary>🧩 Add the reusable skills to ChatGPT or Claude</summary>
 
-Install [Node.js](https://nodejs.org/) 22.17 or newer with npm, [Git](https://git-scm.com/) and [FFmpeg](https://ffmpeg.org/download.html) with libx264 and ffprobe.
+Copy this into a chat that supports creating skills. Pick one skill per request. Review the files and permissions before enabling anything.
 
-```sh
-git clone https://github.com/VanshPatelDev/free-ai-video-generation.git
-cd free-ai-video-generation
-npm ci --ignore-scripts
+```text
+Help me add product-demo-video from this public project.
+https://github.com/VanshPatelDev/free-ai-marketing-video-generation
+If I ask for website checks, choose website-ux-audit instead.
+Read the selected skill and its scripts. Explain what files, network
+access and tools it needs before running code. If you can create
+a personal skill here, use the whole selected skill with its scripts
+and references. Otherwise prepare a single-skill upload if possible
+or tell me what this app supports. Do not claim it is installed
+unless it appears in my skills. Never request my password.
 ```
 
-On Windows, macOS or Linux outside x64, run `npx playwright-core install chromium` next. Then run the example.
-
-```sh
-npm run demo
-```
-
-- 🎞️ Open `out/example/film/demo.mp4` to watch the video.
-- 📋 Open `out/example/audit/index.html` to explore the report.
-- 🔁 To try again, use `npm run demo -- out/second-take` to keep the first copy.
+For supported accounts, use [ChatGPT's skill uploader](https://help.openai.com/en/articles/20001066-skills-in-chatgpt) or [Claude's upload instructions](https://support.claude.com/en/articles/12512180-use-skills-in-claude). Availability depends on your app and workspace. [Manual setup and local commands](docs/guide.md#use-with-an-ai-agent)
 
 </details>
 
-[Use your own site or recording](docs/guide.md) · [How the animations work](docs/design.md) · [View automated tests](https://github.com/VanshPatelDev/free-ai-video-generation/actions/workflows/verify.yml)
+## How it works
 
-🔒 Use a site you have permission to test. Remove private details before uploading anything. Watch the finished video and check the report before you share them.
+- **Website** · Playwright operates the page. The renderer pairs captured states with a pointer, highlights and captions. FFmpeg creates the video.
+- **Recording** · The editor cuts your footage and removes the original sound. Use the lightweight editor for vertical clips. Use the full editor for masking and music.
+- **Website check** · The checker runs selected axe-core rules and flags issues to review. People should still test the page with a keyboard and assistive technology.
+
+[Explore the calculator](examples/split.html) · [Animation techniques](docs/design.md) · [Video settings](skills/product-demo-video/references/plan.md) · [Website checks](skills/website-ux-audit/references/plan.md)
+
+🔒 Only use sites and footage you have permission to test. Use sample data. Check every frame and report before sharing.
